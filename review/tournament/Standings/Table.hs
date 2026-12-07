@@ -3,5 +3,5 @@ module Standings.Table where
 import Domain
 import Scoring.Rules
 
-tabla :: ReglaPuntaje r => [Equipo] -> [Partido] -> r -> [Fila]
-tabla = error "T1 y T2"
+standings :: ScoringRule r => [Team] -> [Match] -> r -> [Row]
+standings = error "T1 and T2"

@@ -2,5 +2,5 @@ module Corrections.Reports where
 
 import Domain
 
-rectificar :: [Partido] -> [(Id, Marcador)] -> Either (Int, ErrorActa) [Partido]
-rectificar = error "R1"
+applyCorrections :: [Match] -> [(Id, Score)] -> Either (Int, MatchError) [Match]
+applyCorrections = error "C1"

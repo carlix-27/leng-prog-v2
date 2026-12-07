@@ -1,27 +1,27 @@
-use crate::{domain::*, rules::ReglaPuntaje};
+use crate::{domain::*, rules::ScoringRule};
 use std::{cmp::Reverse, collections::HashMap};
 
-pub fn tabla<R: ReglaPuntaje + ?Sized>(plantel: &[String], fixture: &[Partido], regla: &R) -> Vec<Fila> {
-    let mut filas: HashMap<&str, Fila> = plantel.iter().map(|equipo| {
-        (equipo.as_str(), Fila { equipo: equipo.clone(), ..Fila::default() })
+pub fn standings<R: ScoringRule + ?Sized>(roster: &[String], fixture: &[Match], rule: &R) -> Vec<Row> {
+    let mut rows: HashMap<&str, Row> = roster.iter().map(|team| {
+        (team.as_str(), Row { team: team.clone(), ..Row::default() })
     }).collect();
-    for partido in fixture {
-        if let Estado::Jugado(m) = partido.estado {
-            let (a, b) = regla.puntos(m);
-            for (nombre, gf, gc, pts) in [(&partido.local, m.local, m.visita, a),
-                                         (&partido.visita, m.visita, m.local, b)] {
-                let fila = filas.get_mut(nombre.as_str()).expect("fixture validado");
-                fila.pj += 1;
-                fila.gf += i32::from(gf);
-                fila.gc += i32::from(gc);
-                fila.pts += pts;
+    for game in fixture {
+        if let Status::Played(s) = game.status {
+            let (home_pts, away_pts) = rule.points(s);
+            for (team, scored, conceded, pts) in [(&game.home, s.home, s.away, home_pts),
+                                                  (&game.away, s.away, s.home, away_pts)] {
+                let row = rows.get_mut(team.as_str()).expect("validated fixture");
+                row.played += 1;
+                row.gf += i32::from(scored);
+                row.ga += i32::from(conceded);
+                row.pts += pts;
             }
         }
     }
-    let mut ordenadas: Vec<_> = filas.into_values().collect();
-    ordenadas.sort_by(|a, b| {
-        let deportivos = |f: &Fila| (Reverse(f.pts), Reverse(f.gf - f.gc), Reverse(f.gf));
-        deportivos(a).cmp(&deportivos(b)).then_with(|| a.equipo.cmp(&b.equipo))
+    let mut sorted: Vec<_> = rows.into_values().collect();
+    sorted.sort_by(|a, b| {
+        let sporting = |r: &Row| (Reverse(r.pts), Reverse(r.gf - r.ga), Reverse(r.gf));
+        sporting(a).cmp(&sporting(b)).then_with(|| a.team.cmp(&b.team))
     });
-    ordenadas
+    sorted
 }

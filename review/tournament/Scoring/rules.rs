@@ -1,16 +1,16 @@
-use crate::domain::Marcador;
+use crate::domain::Score;
 
-pub trait ReglaPuntaje {
-    fn puntos(&self, marcador: Marcador) -> (u32, u32);
+pub trait ScoringRule {
+    fn points(&self, score: Score) -> (u32, u32);
 }
 
-pub struct Clasica;
-pub struct ConBonus { pub umbral: u8 }
+pub struct Classic;
+pub struct WithBonus { pub threshold: u8 }
 
-impl ReglaPuntaje for Clasica {
-    fn puntos(&self, _marcador: Marcador) -> (u32, u32) { todo!("P1") }
+impl ScoringRule for Classic {
+    fn points(&self, _score: Score) -> (u32, u32) { todo!("S1") }
 }
 
-impl ReglaPuntaje for ConBonus {
-    fn puntos(&self, _marcador: Marcador) -> (u32, u32) { todo!("P2") }
+impl ScoringRule for WithBonus {
+    fn points(&self, _score: Score) -> (u32, u32) { todo!("S2") }
 }

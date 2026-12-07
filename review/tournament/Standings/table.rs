@@ -1,5 +1,5 @@
-use crate::{domain::*, rules::ReglaPuntaje};
+use crate::{domain::*, rules::ScoringRule};
 
-pub fn tabla<R: ReglaPuntaje + ?Sized>(_plantel: &[String], _fixture: &[Partido], _regla: &R) -> Vec<Fila> {
-    todo!("T1 y T2")
+pub fn standings<R: ScoringRule + ?Sized>(_roster: &[String], _fixture: &[Match], _rule: &R) -> Vec<Row> {
+    todo!("T1 and T2")
 }

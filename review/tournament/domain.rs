@@ -1,38 +1,38 @@
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Marcador {
-    pub local: u8,
-    pub visita: u8,
+pub struct Score {
+    pub home: u8,
+    pub away: u8,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Estado {
-    Pendiente,
-    Jugado(Marcador),
+pub enum Status {
+    Pending,
+    Played(Score),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Partido {
+pub struct Match {
     pub id: u32,
-    pub local: String,
-    pub visita: String,
-    pub estado: Estado,
+    pub home: String,
+    pub away: String,
+    pub status: Status,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ErrorActa {
-    MismoEquipo,
-    EquipoDesconocido,
-    IdDuplicado,
-    YaJugado,
-    IdDesconocido,
-    SinResultado,
+pub enum MatchError {
+    SameTeam,
+    UnknownTeam,
+    DuplicateId,
+    AlreadyPlayed,
+    UnknownId,
+    NoResult,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Fila {
-    pub equipo: String,
-    pub pj: u32,
+pub struct Row {
+    pub team: String,
+    pub played: u32,
     pub gf: i32,
-    pub gc: i32,
+    pub ga: i32,
     pub pts: u32,
 }

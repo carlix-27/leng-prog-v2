@@ -1,23 +1,23 @@
 use crate::domain::*;
 
-pub fn programar(plantel: &[String], fixture: &[Partido], id: u32, local: &str, visita: &str) -> Result<Partido, ErrorActa> {
-    if local == visita {
-        return Err(ErrorActa::MismoEquipo);
+pub fn schedule(roster: &[String], fixture: &[Match], id: u32, home: &str, away: &str) -> Result<Match, MatchError> {
+    if home == away {
+        return Err(MatchError::SameTeam);
     }
-    if ![local, visita].iter().all(|equipo| plantel.iter().any(|e| e == equipo)) {
-        return Err(ErrorActa::EquipoDesconocido);
+    if ![home, away].iter().all(|team| roster.iter().any(|t| t == team)) {
+        return Err(MatchError::UnknownTeam);
     }
-    if fixture.iter().any(|p| p.id == id) {
-        return Err(ErrorActa::IdDuplicado);
+    if fixture.iter().any(|m| m.id == id) {
+        return Err(MatchError::DuplicateId);
     }
-    Ok(Partido { id, local: local.to_owned(), visita: visita.to_owned(), estado: Estado::Pendiente })
+    Ok(Match { id, home: home.to_owned(), away: away.to_owned(), status: Status::Pending })
 }
 
-pub fn cerrar(partido: &mut Partido, marcador: Marcador) -> Result<(), ErrorActa> {
-    match partido.estado {
-        Estado::Jugado(_) => Err(ErrorActa::YaJugado),
-        Estado::Pendiente => {
-            partido.estado = Estado::Jugado(marcador);
+pub fn close(game: &mut Match, score: Score) -> Result<(), MatchError> {
+    match game.status {
+        Status::Played(_) => Err(MatchError::AlreadyPlayed),
+        Status::Pending => {
+            game.status = Status::Played(score);
             Ok(())
         }
     }

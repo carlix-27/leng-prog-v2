@@ -2,8 +2,8 @@ module Press.Bulletin where
 
 import Domain
 
-buscar :: [Partido] -> Id -> Maybe Partido
-buscar = error "I1"
+findMatch :: [Match] -> Id -> Maybe Match
+findMatch = error "P1"
 
-boletin :: [Fila] -> Int -> [String]
-boletin = error "I2"
+bulletin :: [Row] -> Int -> [String]
+bulletin = error "P2"

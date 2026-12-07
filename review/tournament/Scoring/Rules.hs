@@ -3,14 +3,14 @@ module Scoring.Rules where
 import Data.Word (Word8)
 import Domain
 
-class ReglaPuntaje r where
-  puntos :: r -> Marcador -> (Int, Int)
+class ScoringRule r where
+  points :: r -> Score -> (Int, Int)
 
-data Clasica = Clasica
-newtype ConBonus = ConBonus Word8
+data Classic = Classic
+newtype WithBonus = WithBonus Word8
 
-instance ReglaPuntaje Clasica where
-  puntos = error "P1"
+instance ScoringRule Classic where
+  points = error "S1"
 
-instance ReglaPuntaje ConBonus where
-  puntos = error "P2"
+instance ScoringRule WithBonus where
+  points = error "S2"

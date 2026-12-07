@@ -1,9 +1,9 @@
 use crate::domain::*;
 
-pub fn buscar(_fixture: &[Partido], _id: u32) -> Option<&Partido> {
-    todo!("I1")
+pub fn find_match(_fixture: &[Match], _id: u32) -> Option<&Match> {
+    todo!("P1")
 }
 
-pub fn boletin(_filas: &[Fila], _limite: usize) -> Vec<String> {
-    todo!("I2")
+pub fn bulletin(_rows: &[Row], _limit: usize) -> Vec<String> {
+    todo!("P2")
 }

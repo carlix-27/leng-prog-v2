@@ -1,16 +1,16 @@
-use crate::domain::Marcador;
+use crate::domain::Score;
 use std::cmp::Ordering;
 
-pub trait ReglaPuntaje {
-    fn puntos(&self, marcador: Marcador) -> (u32, u32);
+pub trait ScoringRule {
+    fn points(&self, score: Score) -> (u32, u32);
 }
 
-pub struct Clasica;
-pub struct ConBonus { pub umbral: u8 }
+pub struct Classic;
+pub struct WithBonus { pub threshold: u8 }
 
-impl ReglaPuntaje for Clasica {
-    fn puntos(&self, marcador: Marcador) -> (u32, u32) {
-        match marcador.local.cmp(&marcador.visita) {
+impl ScoringRule for Classic {
+    fn points(&self, score: Score) -> (u32, u32) {
+        match score.home.cmp(&score.away) {
             Ordering::Greater => (3, 0),
             Ordering::Equal => (1, 1),
             Ordering::Less => (0, 3),
@@ -18,10 +18,10 @@ impl ReglaPuntaje for Clasica {
     }
 }
 
-impl ReglaPuntaje for ConBonus {
-    fn puntos(&self, marcador: Marcador) -> (u32, u32) {
-        let (local, visita) = Clasica.puntos(marcador);
-        (local + u32::from(marcador.local >= self.umbral),
-         visita + u32::from(marcador.visita >= self.umbral))
+impl ScoringRule for WithBonus {
+    fn points(&self, score: Score) -> (u32, u32) {
+        let (home, away) = Classic.points(score);
+        (home + u32::from(score.home >= self.threshold),
+         away + u32::from(score.away >= self.threshold))
     }
 }

@@ -1,5 +1,5 @@
 use crate::domain::*;
 
-pub fn rectificar(_fixture: &[Partido], _cambios: &[(u32, Marcador)]) -> Result<Vec<Partido>, (usize, ErrorActa)> {
-    todo!("R1")
+pub fn apply_corrections(_fixture: &[Match], _corrections: &[(u32, Score)]) -> Result<Vec<Match>, (usize, MatchError)> {
+    todo!("C1")
 }

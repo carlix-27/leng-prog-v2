@@ -6,16 +6,16 @@ import Data.Ord (Down(..))
 import Domain
 import Scoring.Rules
 
-tabla :: ReglaPuntaje r => [Equipo] -> [Partido] -> r -> [Fila]
-tabla plantel fixture regla = sortOn criterio . M.elems $ foldl' sumar inicial fixture
+standings :: ScoringRule r => [Team] -> [Match] -> r -> [Row]
+standings roster fixture rule = sortOn rank . M.elems $ foldl' addMatch initial fixture
   where
-    inicial = M.fromList [(e, Fila e 0 0 0 0) | e <- plantel]
-    criterio f = (Down (pts f), Down (gf f - gc f), Down (gf f), equipo f)
-    anotar a b p f = f { pj = pj f + 1, gf = gf f + fromIntegral a,
-                          gc = gc f + fromIntegral b, pts = pts f + p }
-    sumar filas partido = case estado partido of
-      Pendiente -> filas
-      Jugado m@(Marcador a b) ->
-        let (pl, pv) = puntos regla m
-        in M.adjust (anotar b a pv) (visita partido)
-         $ M.adjust (anotar a b pl) (local partido) filas
+    initial = M.fromList [(t, Row t 0 0 0 0) | t <- roster]
+    rank r = (Down (pts r), Down (gf r - ga r), Down (gf r), team r)
+    record scored conceded p r = r { played = played r + 1, gf = gf r + fromIntegral scored,
+                                     ga = ga r + fromIntegral conceded, pts = pts r + p }
+    addMatch rows game = case status game of
+      Pending -> rows
+      Played score@(Score h a) ->
+        let (homePts, awayPts) = points rule score
+        in M.adjust (record a h awayPts) (away game)
+         $ M.adjust (record h a homePts) (home game) rows

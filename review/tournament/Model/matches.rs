@@ -1,9 +1,9 @@
 use crate::domain::*;
 
-pub fn programar(_plantel: &[String], _fixture: &[Partido], _id: u32, _local: &str, _visita: &str) -> Result<Partido, ErrorActa> {
-    todo!("M1: validar y construir")
+pub fn schedule(_roster: &[String], _fixture: &[Match], _id: u32, _home: &str, _away: &str) -> Result<Match, MatchError> {
+    todo!("M1: validate and build")
 }
 
-pub fn cerrar(_partido: &mut Partido, _marcador: Marcador) -> Result<(), ErrorActa> {
-    todo!("M2: registrar el resultado")
+pub fn close(_game: &mut Match, _score: Score) -> Result<(), MatchError> {
+    todo!("M2: record the result")
 }

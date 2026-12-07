@@ -10,74 +10,75 @@ import Standings.Table
 import Corrections.Reports
 import Press.Bulletin
 
-plantel :: [Equipo]
-plantel = ["Norte","Sur","Rio","Faro"]
+roster :: [Team]
+roster = ["Norte","Sur","Rio","Faro"]
 
-fecha :: [Partido]
-fecha = [Partido 101 "Sur" "Norte" (Jugado (Marcador 2 0)), Partido 102 "Rio" "Sur" (Jugado (Marcador 1 1)),
-         Partido 103 "Norte" "Rio" (Jugado (Marcador 3 2)), Partido 104 "Faro" "Norte" Pendiente]
+matchday :: [Match]
+matchday = [Match 101 "Sur" "Norte" (Played (Score 2 0)), Match 102 "Rio" "Sur" (Played (Score 1 1)),
+            Match 103 "Norte" "Rio" (Played (Score 3 2)), Match 104 "Faro" "Norte" Pending]
 
-igual :: (Show a, Eq a) => String -> a -> a -> IO ()
-igual caso esperado obtenido = unless (esperado == obtenido) $
-  fail (caso ++ "\nEsperado: " ++ show esperado ++ "\nObtenido: " ++ show obtenido)
+expect :: (Show a, Eq a) => String -> a -> a -> IO ()
+expect name expected actual = unless (expected == actual) $
+  fail (name ++ "\nExpected: " ++ show expected ++ "\nGot: " ++ show actual)
 
-modelo :: IO ()
-modelo = do
-  let p = Partido 105 "Sur" "Faro" Pendiente
-      m = Marcador 0 0
-  igual "Alta" (Right p) (programar plantel fecha 105 "Sur" "Faro")
-  igual "Cierre" (Right (p { estado = Jugado m })) (cerrar p m)
-  igual "Segundo cierre" (Left YaJugado) (cerrar (p { estado = Jugado m }) (Marcador 1 0))
-  forM_ [("X","X",MismoEquipo),("Sur","X",EquipoDesconocido),("Sur","Rio",IdDuplicado)] $
-    \(a,b,e) -> igual "Validacion" (Left e) (programar plantel fecha 101 a b)
+modelTests :: IO ()
+modelTests = do
+  let g = Match 105 "Sur" "Faro" Pending
+      s = Score 0 0
+  expect "Schedule" (Right g) (schedule roster matchday 105 "Sur" "Faro")
+  expect "Close" (Right (g { status = Played s })) (close g s)
+  expect "Second close" (Left AlreadyPlayed) (close (g { status = Played s }) (Score 1 0))
+  forM_ [("X","X",SameTeam),("Sur","X",UnknownTeam),("Sur","Rio",DuplicateId)] $
+    \(a,b,e) -> expect "Validation" (Left e) (schedule roster matchday 101 a b)
 
-puntaje :: IO ()
-puntaje = do
+scoringTests :: IO ()
+scoringTests = do
   forM_ [(3,2,(3,0),(4,1)),(0,2,(0,3),(0,4)),(2,2,(1,1),(2,2)),(0,0,(1,1),(1,1))] $
     \(a,b,c,d) -> do
-      igual "Clasica" c (puntos Clasica (Marcador a b))
-      igual "Bonus" d (puntos (ConBonus 2) (Marcador a b))
-  igual "Umbral configurable" (1,1) (puntos (ConBonus 3) (Marcador 2 2))
+      expect "Classic" c (points Classic (Score a b))
+      expect "Bonus" d (points (WithBonus 2) (Score a b))
+  expect "Configurable threshold" (1,1) (points (WithBonus 3) (Score 2 2))
 
-posiciones :: IO ()
-posiciones = do
-  esperadas <- lines <$> readFile "cases/classic.tsv"
-  let linea f = intercalate "\t" (equipo f : map show [pj f, gf f, gc f, pts f])
-  igual "Fecha completa" esperadas (map linea (tabla plantel fecha Clasica))
-  igual "Plantel vacio" [] (tabla [] [] Clasica)
-  igual "Bonus" [5,4,2,0] (map pts (tabla plantel fecha (ConBonus 2)))
-  let nombres = map (:[]) "HGFEDCBA"
-      partidos = [Partido 1 "A" "D" (Jugado (Marcador 2 1)), Partido 2 "B" "E" (Jugado (Marcador 1 0)),
-                  Partido 3 "C" "F" (Jugado (Marcador 3 0))]
-  igual "Desempates" (map (:[]) "CABGHDEF") (map equipo (tabla nombres partidos Clasica))
+standingsTests :: IO ()
+standingsTests = do
+  expectedLines <- lines <$> readFile "cases/classic.tsv"
+  let line r = intercalate "\t" (team r : map show [played r, gf r, ga r, pts r])
+  expect "Full matchday" expectedLines (map line (standings roster matchday Classic))
+  expect "Empty roster" [] (standings [] [] Classic)
+  expect "Bonus" [5,4,2,0] (map pts (standings roster matchday (WithBonus 2)))
+  let names = map (:[]) "HGFEDCBA"
+      games = [Match 1 "A" "D" (Played (Score 2 1)), Match 2 "B" "E" (Played (Score 1 0)),
+               Match 3 "C" "F" (Played (Score 3 0))]
+  expect "Tiebreakers" (map (:[]) "CABGHDEF") (map team (standings names games Classic))
 
-revision :: IO ()
-revision = do
-  let m = Marcador 0 2
-  igual "Vacio" (Right fecha) (rectificar fecha [])
-  igual "Pendiente" (Left (1,SinResultado)) (rectificar fecha [(101,m),(104,m),(999,m)])
-  igual "Desconocido" (Left (0,IdDesconocido)) (rectificar fecha [(999,m)])
-  let nueva = [if identificador p == 101 then p { estado = Jugado m } else p | p <- fecha]
-  igual "Ultima correccion" (Right nueva) (rectificar fecha [(101,Marcador 1 0),(101,m)])
+correctionsTests :: IO ()
+correctionsTests = do
+  let s = Score 0 2
+  expect "Empty batch" (Right matchday) (applyCorrections matchday [])
+  expect "Pending match" (Left (1,NoResult)) (applyCorrections matchday [(101,s),(104,s),(999,s)])
+  expect "Unknown id" (Left (0,UnknownId)) (applyCorrections matchday [(999,s)])
+  let corrected = [if matchId g == 101 then g { status = Played s } else g | g <- matchday]
+  expect "Last correction wins" (Right corrected) (applyCorrections matchday [(101,Score 1 0),(101,s)])
 
-prensa :: IO ()
-prensa = do
-  igual "Existe" (Just (fecha !! 3)) (buscar fecha 104)
-  igual "Ausente" Nothing (buscar fecha 999)
-  let filas = [Fila "Rio" 2 3 4 1]
-  igual "Sin cupo" [] (boletin filas 0)
-  igual "Cupo mayor" ["1. Rio | 1 pts | DG -1"] (boletin filas 3)
-  case rectificar fecha [(101,Marcador 0 2)] of
+pressTests :: IO ()
+pressTests = do
+  expect "Present" (Just (matchday !! 3)) (findMatch matchday 104)
+  expect "Missing" Nothing (findMatch matchday 999)
+  let rows = [Row "Rio" 2 3 4 1]
+  expect "Zero limit" [] (bulletin rows 0)
+  expect "Limit above size" ["1. Rio | 1 pts | GD -1"] (bulletin rows 3)
+  case applyCorrections matchday [(101,Score 0 2)] of
     Left err -> fail (show err)
-    Right nueva -> igual "Portada rectificada" ["1. Norte | 6 pts | DG 3","2. Rio | 1 pts | DG -1"]
-                         (boletin (tabla plantel nueva Clasica) 2)
+    Right corrected -> expect "Corrected front page" ["1. Norte | 6 pts | GD 3","2. Rio | 1 pts | GD -1"]
+                         (bulletin (standings roster corrected Classic) 2)
 
 main :: IO ()
 main = do
   args <- getArgs
-  let grupos = [("modelo",modelo),("puntaje",puntaje),("tabla",posiciones),("revision",revision),("prensa",prensa)]
-  elegidos <- case args of
-    [] -> pure grupos
-    [nombre] | Just accion <- lookup nombre grupos -> pure [(nombre,accion)]
-    _ -> fail "Elegí modelo, puntaje, tabla, revision o prensa"
-  forM_ elegidos $ \(nombre,accion) -> accion >> putStrLn ("OK " ++ nombre)
+  let groups = [("model",modelTests),("scoring",scoringTests),("standings",standingsTests),
+                ("corrections",correctionsTests),("press",pressTests)]
+  chosen <- case args of
+    [] -> pure groups
+    [name] | Just action <- lookup name groups -> pure [(name,action)]
+    _ -> fail "Choose model, scoring, standings, corrections or press"
+  forM_ chosen $ \(name,action) -> action >> putStrLn ("OK " ++ name)

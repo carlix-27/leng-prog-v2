@@ -1,13 +1,13 @@
 use crate::domain::*;
 
-pub fn rectificar(fixture: &[Partido], cambios: &[(u32, Marcador)]) -> Result<Vec<Partido>, (usize, ErrorActa)> {
-    let mut copia = fixture.to_vec();
-    for (i, &(id, m)) in cambios.iter().enumerate() {
-        let partido = copia.iter_mut().find(|p| p.id == id).ok_or((i, ErrorActa::IdDesconocido))?;
-        if partido.estado == Estado::Pendiente {
-            return Err((i, ErrorActa::SinResultado));
+pub fn apply_corrections(fixture: &[Match], corrections: &[(u32, Score)]) -> Result<Vec<Match>, (usize, MatchError)> {
+    let mut copy = fixture.to_vec();
+    for (i, &(id, score)) in corrections.iter().enumerate() {
+        let game = copy.iter_mut().find(|m| m.id == id).ok_or((i, MatchError::UnknownId))?;
+        if game.status == Status::Pending {
+            return Err((i, MatchError::NoResult));
         }
-        partido.estado = Estado::Jugado(m);
+        game.status = Status::Played(score);
     }
-    Ok(copia)
+    Ok(copy)
 }

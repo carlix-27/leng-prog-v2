@@ -3,20 +3,20 @@ module Scoring.Rules where
 import Data.Word (Word8)
 import Domain
 
-class ReglaPuntaje r where
-  puntos :: r -> Marcador -> (Int, Int)
+class ScoringRule r where
+  points :: r -> Score -> (Int, Int)
 
-data Clasica = Clasica
-newtype ConBonus = ConBonus Word8
+data Classic = Classic
+newtype WithBonus = WithBonus Word8
 
-instance ReglaPuntaje Clasica where
-  puntos _ (Marcador a b) = case compare a b of
+instance ScoringRule Classic where
+  points _ (Score h a) = case compare h a of
     GT -> (3, 0)
     EQ -> (1, 1)
     LT -> (0, 3)
 
-instance ReglaPuntaje ConBonus where
-  puntos (ConBonus umbral) marcador@(Marcador a b) =
-    let (casa, fuera) = puntos Clasica marcador
-        extra goles = if goles >= umbral then 1 else 0
-    in (casa + extra a, fuera + extra b)
+instance ScoringRule WithBonus where
+  points (WithBonus threshold) score@(Score h a) =
+    let (homePts, awayPts) = points Classic score
+        bonus goals = if goals >= threshold then 1 else 0
+    in (homePts + bonus h, awayPts + bonus a)
