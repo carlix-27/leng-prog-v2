@@ -1,6 +1,6 @@
 # Repaso de Lenguajes de Programación
 
-> Para profundizar tema por tema, con teoría y ejercicios con pruebas, mirá [rust/](../rust/README.md) y [haskell/](../haskell/README.md). Este repaso recorre los cuatro lenguajes del final.
+> Para profundizar tema por tema, con teoría y ejercicios con pruebas, mirá [c/](../c/README.md), [rust/](../rust/README.md) y [haskell/](../haskell/README.md). Este repaso recorre los cuatro lenguajes del final.
 
 **Para empezar hoy**, abrí [C](01-c.md) y resolvé C1 en papel. Antes de usar el compilador, anotá el valor del arreglo y a qué elemento apunta cada puntero. Si podés explicar cada cambio, pasá a C2. Si te trabás, dibujá primero las celdas y las flechas.
 

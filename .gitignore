@@ -9,3 +9,6 @@ target/
 # SO / editores
 .DS_Store
 Thumbs.db
+
+# C
+c/build/

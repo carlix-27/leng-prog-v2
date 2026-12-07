@@ -1,11 +1,16 @@
 # Lenguajes de Programación · Práctica por temas
 
-Material de estudio basado en el [repositorio de la cátedra](https://github.com/FacultadDeIngenieria/leng-prog): las clases (`Lectures`) y las guías (`Practice`). Cada tema de **Rust** y de **Haskell** tiene su propia carpeta, con teoría, preguntas de examen y ejercicios graduados (★ a ★★★) con pruebas automáticas y solución de referencia. Al final de cada lenguaje hay **exámenes integradores** que combinan todo.
+Material de estudio basado en el [repositorio de la cátedra](https://github.com/FacultadDeIngenieria/leng-prog): las clases (`Lectures`) y las guías (`Practice`). Cada tema de **C**, de **Rust** y de **Haskell** tiene su propia carpeta, con teoría, preguntas de examen y ejercicios graduados (★ a ★★★) con pruebas automáticas y solución de referencia. Al final de cada lenguaje hay **exámenes integradores** que combinan todo.
 
 ## Estructura
 
 ```
 leng-prog/
+├── c/                          Un tema por carpeta, con pruebas en Docker
+│   ├── 01-basics … 09-pointer-arithmetic
+│   │                           README.md, exercises.c, solutions/, tests.c
+│   ├── exams/                  2 parciales simulados
+│   └── testkit/                Mini framework de pruebas (con AddressSanitizer)
 ├── rust/                       Workspace de Cargo: un crate por tema
 │   ├── 01-basics … 11-unsafe   Teoría (README.md), consignas (src/exercises.rs),
 │   │                           solución (src/solutions.rs) y pruebas (tests/tests.rs)
@@ -25,17 +30,24 @@ leng-prog/
 
 | Si querés… | Abrí |
 |---|---|
+| Aprender o repasar un tema de C | [c/README.md](c/README.md) |
 | Aprender o repasar un tema de Rust | [rust/README.md](rust/README.md) |
 | Aprender o repasar un tema de Haskell | [haskell/README.md](haskell/README.md) |
-| Practicar como en un parcial | [rust/exams](rust/exams/README.md) y [haskell/exams](haskell/exams/README.md) |
+| Practicar como en un parcial | [c/exams](c/exams/README.md), [rust/exams](rust/exams/README.md) y [haskell/exams](haskell/exams/README.md) |
 | Ver los conceptos en paralelo | [rust-vs-haskell.md](rust-vs-haskell.md) |
 | Repasar los cuatro lenguajes del final | [review/README.md](review/README.md) |
 
-Un orden posible: los temas de Rust 01–05 y Haskell 01–04 en paralelo (son las bases), después Rust 06–11 y Haskell 05–08, y al final los exámenes. Para cada tema, leé primero la teoría, resolvé los ejercicios con las pruebas y recién después mirá la solución.
+Un orden posible: C primero (de 01 a 09: punteros y memoria manual son la base para entender qué resuelve Rust), después Rust 01–05 y Haskell 01–04 en paralelo, Rust 06–11 y Haskell 05–08, y al final los exámenes. Para cada tema, leé primero la teoría, resolvé los ejercicios con las pruebas y recién después mirá la solución.
 
 ## Comandos
 
 ```powershell
+# C (con Docker Desktop abierto)
+cd C:\Projects\leng-prog\c
+.\test.ps1 04-pointers                      # tus soluciones del tema 04
+.\test.ps1 04-pointers ej3                  # sólo el ejercicio 3
+.\test.ps1 04-pointers -Solutions           # la referencia
+
 # Rust
 cd C:\Projects\leng-prog\rust
 cargo test -p traits                        # tus soluciones del tema 05
@@ -49,7 +61,7 @@ stack exec -- runghc -i.. Tests.hs ej5                # sólo el ejercicio 5
 stack exec -- runghc -i -i.. -isolutions Tests.hs     # la referencia
 ```
 
-Si en Windows `cargo test` falla con `An Application Control policy has blocked this file`, la causa es Smart App Control. Ver [rust/README.md](rust/README.md#si-windows-bloquea-las-pruebas).
+Si en Windows `cargo test` falla con `An Application Control policy has blocked this file`, la causa es Smart App Control. Ver [rust/README.md](rust/README.md#si-windows-bloquea-las-pruebas). Por la misma razón, las pruebas de C corren en Docker ([c/README.md](c/README.md#cómo-trabajar)).
 
 ## Erratas detectadas en el material de la cátedra
 

@@ -10,20 +10,28 @@ module Exercises where
 -- ── Ejercicio 1 ★ ──────────────────────────────────────────────────────────
 -- | El cuadrado de un número.
 square :: Double -> Double
-square = undefined
+square = x * x 
 
 -- | El promedio de tres números.
 average3 :: Double -> Double -> Double -> Double
-average3 = undefined
+average3 x y z = (x+y+z)/3
 
 -- ── Ejercicio 2 ★ ──────────────────────────────────────────────────────────
 -- | Valor absoluto **con @if@** (sin usar @abs@).
 absolute :: Int -> Int
-absolute = undefined
+absolute x
+    | x < 0: -x 
+    | otherwise: x  
+
+absoluteif :: Int -> Int 
+absoluteif x: if x < 0 then -x else x 
 
 -- | -1, 0 o 1 según el signo, **con guardas**.
 sign :: Int -> Int
-sign = undefined
+sign x 
+    | x < 0: -1
+    | x > 0: 1
+    | otherwise: 0 
 
 -- ── Ejercicio 3 ★ ──────────────────────────────────────────────────────────
 -- | Bisiesto: divisible por 4 y no por 100, o divisible por 400.
@@ -33,11 +41,16 @@ isLeapYear = undefined
 -- ── Ejercicio 4 ★ ──────────────────────────────────────────────────────────
 -- | Factorial con **pattern matching** (un caso para 0 y otro general).
 factorial :: Integer -> Integer
-factorial = undefined
+factorial 0 = 1
+factorial n 
+    | n < 0: error "Negative"
+    | otherwise: n * factorial n-1
 
 -- | Fibonacci: @fib 0 = 0@, @fib 1 = 1@.
 fib :: Int -> Integer
-fib = undefined
+fib 0 = 0
+fib 1 = 1
+fib n = fib n-1 + fib n-2
 
 -- ── Ejercicio 5 ★★ ─────────────────────────────────────────────────────────
 -- | **Ecuación cuadrática** (clase Haskell-Introduction): las raíces reales de
