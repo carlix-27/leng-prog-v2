@@ -1,0 +1,28 @@
+[package]
+name = "leng-prog-ejercicios"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "diff_ex_1"
+path = "src/bin/exam_exercises/diff_ex_1.rs"
+
+[[bin]]
+name = "diff_ex_2"
+path = "src/bin/exam_exercises/diff_ex_2.rs"
+
+[[bin]]
+name = "diff_ex_3"
+path = "src/bin/exam_exercises/diff_ex_3.rs"
+
+[[bin]]
+name = "binary_search"
+path = "src/bin/exam_exercises/binary_search.rs"
+
+[[bin]]
+name = "leap_year"
+path = "src/bin/exam_exercises/leap_year.rs"
+
+[[bin]]
+name = "solve_quadratic"
+path = "src/bin/exam_exercises/solve_quadratic.rs"

@@ -1,0 +1,11 @@
+# Rust
+target/
+
+# Haskell (stack)
+.stack-work/
+*.hi
+*.o
+
+# SO / editores
+.DS_Store
+Thumbs.db
