@@ -1,28 +1,17 @@
-[package]
-name = "leng-prog-ejercicios"
-version = "0.1.0"
-edition = "2021"
-
-[[bin]]
-name = "diff_ex_1"
-path = "src/bin/exam_exercises/diff_ex_1.rs"
-
-[[bin]]
-name = "diff_ex_2"
-path = "src/bin/exam_exercises/diff_ex_2.rs"
-
-[[bin]]
-name = "diff_ex_3"
-path = "src/bin/exam_exercises/diff_ex_3.rs"
-
-[[bin]]
-name = "binary_search"
-path = "src/bin/exam_exercises/binary_search.rs"
-
-[[bin]]
-name = "leap_year"
-path = "src/bin/exam_exercises/leap_year.rs"
-
-[[bin]]
-name = "solve_quadratic"
-path = "src/bin/exam_exercises/solve_quadratic.rs"
+[workspace]
+resolver = "2"
+members = [
+    "class-exercises",
+    "01-basics",
+    "02-enums-option-result",
+    "03-ownership-borrowing",
+    "04-structs-methods",
+    "05-traits",
+    "06-generics-trait-bounds",
+    "07-collections-iterators",
+    "08-smart-pointers",
+    "09-lifetimes",
+    "10-dynamic-dispatch",
+    "11-unsafe",
+    "exams",
+]

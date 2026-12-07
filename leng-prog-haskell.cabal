@@ -4,13 +4,13 @@ version: 0.1.0.0
 build-type: Simple
 
 library
-  exposed-modules: Repaso
-  hs-source-dirs: repaso/practica
+  exposed-modules: Review
+  hs-source-dirs: review/practice
   build-depends: base >= 4 && < 5, containers
   default-language: Haskell2010
 
-executable ejemplo-haskell
+executable class-example
   main-is: Main.hs
-  hs-source-dirs: haskell
+  hs-source-dirs: haskell/class-exercises
   build-depends: base >= 4 && < 5, leng-prog-haskell
   default-language: Haskell2010

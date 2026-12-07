@@ -1,0 +1,12 @@
+[package]
+name = "enums-option-result"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+solutions = []
+
+[lib]
+# Las pruebas viven en tests/: no hace falta el ejecutable de pruebas unitarias.
+test = false
+doctest = false
