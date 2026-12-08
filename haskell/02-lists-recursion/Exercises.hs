@@ -7,10 +7,11 @@ module Exercises where
 
 -- ── Ejercicio 1 ★ ──────────────────────────────────────────────────────────
 myLength :: [a] -> Int
-myLength = undefined
+myLength [] = 0
+myLength _:xs = 1 + myLength xs 
 
 mySum :: [Int] -> Int
-mySum = undefined
+mySum [] = 0
 
 -- | El último elemento, o 'Nothing' si la lista está vacía.
 myLast :: [a] -> Maybe a
