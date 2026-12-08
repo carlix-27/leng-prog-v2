@@ -14,6 +14,10 @@ int mainog(void){
 
     char charlist[2] = {'a', 'b'};
 
+    char* p2 = charlist;
+
+    char* r = p2 + 1;
+
     return 0; 
 }
 

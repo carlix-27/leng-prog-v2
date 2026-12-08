@@ -235,6 +235,33 @@ Consignas completas en [`exercises.c`](exercises.c).
 | 8 | ★★★ | `str_to_int` | Validar, overflow, no tocar la salida si falla |
 | 9 | ★★★ | `parse_time` | Validar todo antes de escribir |
 
+## Trazas de valores
+
+En [`value-pointers.c`](value-pointers.c) hay 13 trazas del estilo del ejercicio 3 del final: leés el código, seguís el valor de cada variable línea por línea y escribís qué imprime. No tienen tests ni la respuesta en el código. Las tablas completas y las respuestas a las preguntas están en [`solutions/value-pointers.md`](solutions/value-pointers.md).
+
+| # | Nivel | Practicás |
+|---|---|---|
+| 1 | ★ | `&` y `*` |
+| 2 | ★ | `int *p, q;` |
+| 3 | ★ | Dos punteros a la misma variable |
+| 4 | ★ | `*p = *q` contra `p = q` |
+| 5 | ★★ | Comparar punteros contra comparar valores |
+| 6 | ★★ | `int **`, como en el final |
+| 7 | ★★ | `*p++` contra `(*p)++` |
+| 8 | ★★ | Parámetro por valor contra por puntero |
+| 9 | ★★ | La función cambia su copia del puntero |
+| 10 | ★★ | `int **` como parámetro |
+| 11 | ★★★ | Dos parámetros que apuntan a la misma variable |
+| 12 | ★★★ | Una función que devuelve un puntero |
+| 13 | ★★★ | `int ***` |
+
+Para comprobar una traza **después** de predecirla (cambiá el último número por el de la traza):
+
+```powershell
+cd C:\Projects\leng-prog\c
+docker run --rm -v "${PWD}:/work" -w /work gcc:14 sh -c "gcc -std=c11 -Wall -Wextra -o build/value-pointers 04-pointers/value-pointers.c && ./build/value-pointers 6"
+```
+
 ## Cómo correr
 
 ```powershell
