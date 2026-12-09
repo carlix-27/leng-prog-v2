@@ -262,6 +262,56 @@ cd C:\Projects\leng-prog\c
 docker run --rm -v "${PWD}:/work" -w /work gcc:14 sh -c "gcc -std=c11 -Wall -Wextra -o build/value-pointers 04-pointers/value-pointers.c && ./build/value-pointers 6"
 ```
 
+## Tips para analizar trazas de punteros
+
+Sirven para los ejercicios de "¿qué valores quedan?", como los de [`value-pointers.c`](value-pointers.c) o el [ejercicio 4 del segundo parcial](../../exam/second_exam/Exercise4.c).
+
+### Antes de empezar
+
+- **Armá una tabla** con una columna por variable (punteros incluidos) y una fila por línea. Los punteros se anotan según a dónde apuntan (`p1 → a`), no con un número.
+- **Dibujá las flechas** de los punteros dobles: `pp → p2 → b`. Si una flecha cambia, tachala y dibujá la nueva.
+
+### Leer cada línea
+
+- **Contá los `*` del lado izquierdo del `=`.** Cada `*` sigue una flecha. La variable a la que llegás es la única que cambia.
+
+  ```c
+  int a = 1, b = 2;
+  int *p = &a;
+  int **pp = &p;
+
+  **pp = 5;   /* 2 flechas: pp → p → a.  Cambia a */
+  *pp = &b;   /* 1 flecha:  pp → p.      Cambia p: ahora apunta a b */
+  **pp = 7;   /* 2 flechas: pp → p → b.  Cambia b */
+  pp = NULL;  /* 0 flechas.              Cambia pp y ningún int */
+  ```
+
+- **`*p = ...` modifica una variable aunque su nombre no aparezca.** Es el error más común: dejar `a` sin tocar porque en ningún lado dice `a = ...`. Después de cada línea con `*`, preguntate a qué variable llegaste y anotá el valor en **su** columna.
+- **El lado derecho se lee con los valores de ese momento**, o sea, los de la fila anterior de la tabla.
+- **Seguí las flechas como están en esa línea, no como estaban al principio.** Si se ejecutó `p2 = &c`, a partir de ahí `**pp` (con `pp = &p2`) llega a `c`, no a `b`.
+- **`*(&x)` es `x`**: `&` y `*` se cancelan.
+
+### Llamadas a funciones
+
+- **Escribí qué recibe cada parámetro** antes de leer el cuerpo. Para `mystery(&b, &p1, &a)`: `x = &b`, `y = &p1`, `z = &a`.
+- **Traducí cada línea al `main`** reemplazando los parámetros:
+
+  | En la función | Seguís | En el `main` |
+  |---|---|---|
+  | `*x` | `x → b` | `b` |
+  | `*y` | `y → p1` | `p1` |
+  | `**y` | `y → p1 → a` | `a` |
+
+- **Un parámetro es una copia.** `y = z` dentro de la función cambia solo la copia local y afuera no pasa nada. `*y = z` sí cambia el puntero de quien llama (`p1`), porque `y` apunta a él.
+- **Ojo con los alias.** Dos caminos distintos pueden llegar a la misma variable (en `mystery`, `**y` y `*z` llegan los dos a `a`). Lo que escribís por uno se ve por el otro.
+- **Una asignación que "no cambia nada" igual se anota.** En el ejercicio 4, `*y = z` deja `p1 → a` como estaba. Si te acostumbrás a saltearlas, la vez que sí cambian perdés la flecha.
+
+### Al terminar
+
+- **El valor final es el de la última escritura.** Recorré cada columna hasta abajo.
+- **Chequeá la coherencia.** Si un resultado se calculó a partir de otro, los dos tienen que salir de la misma tabla. En el ejercicio 4, `b = 55` sale de `20 + 35`, así que `a` tuvo que valer 35 en algún momento: no puede terminar en 10.
+- **Recién después corré el código** para comprobar. Si no coincide, buscá la primera fila de la tabla en la que te separaste.
+
 ## Cómo correr
 
 ```powershell
